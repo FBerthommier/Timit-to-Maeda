@@ -1,0 +1,17 @@
+# vlam — Python dependencies
+# Version: 3.2.0
+
+# Required dependencies (audio synthesis)
+numpy>=1.21
+scipy>=1.7
+
+# Optional dependencies (visualization / audio playback / video generation)
+# Uncomment the lines you need:
+
+# matplotlib>=3.4     # for plot_vocal_tract, plot_articulatory_params,
+#                     #   plot_formants, plot_spectrogram, AND VLAMvidmaker
+# sounddevice>=0.4.1  # for play_signal
+# librosa>=0.9         # for plot_spectrogram (in addition to matplotlib)
+
+# Required only for VLAMvidmaker.py (video generation):
+# opencv-python>=4.5  # for VLAMvidmaker.py (cv2.VideoWriter / cvtColor)
