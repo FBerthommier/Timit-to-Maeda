@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>synthSYL v1.1.0 &mdash; Articulatory synthesis demos</title>
+<style>
+  :root { --accent: #2563eb; --bg: #f8fafc; --card: #ffffff; --ink: #1f2937; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1rem 4rem; background: var(--bg);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink); line-height: 1.55;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+  h1 .brand { color: var(--accent); }
+  .sub { color: #6b7280; margin: 0 0 2rem; font-size: .95rem; }
+  .demo {
+    background: var(--card); border: 1px solid #e5e7eb; border-radius: 12px;
+    padding: 1.25rem 1.25rem 1rem; margin-bottom: 2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  }
+  .demo h2 { font-size: 1.12rem; margin: 0 0 .35rem; }
+  .demo .notation {
+    font-family: Consolas, monospace; background: #f1f5f9; border-radius: 6px;
+    padding: .3rem .6rem; display: inline-block; margin: 0 0 .9rem; font-size: .95rem;
+  }
+  .demo .meta { color: #6b7280; font-size: .85rem; margin: 0 0 .9rem; }
+  video { width: 100%; border-radius: 8px; background: #000; display: block; }
+  .controls { display: flex; align-items: center; gap: .7rem; margin-top: .8rem; }
+  button.playpause {
+    width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--accent); color: #fff; font-size: 1.05rem; flex: none;
+  }
+  button.playpause:hover { filter: brightness(1.1); }
+  input[type="range"].scrub { flex: 1; accent-color: var(--accent); }
+  .time { font-family: Consolas, monospace; font-size: .85rem; color: #374151;
+          flex: none; min-width: 9ch; text-align: right; }
+  .links { margin-top: .7rem; font-size: .85rem; }
+  .links a { color: var(--accent); text-decoration: none; margin-right: 1.2rem; }
+  .links a:hover { text-decoration: underline; }
+  footer { color: #9ca3af; font-size: .8rem; margin-top: 3rem; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1><span class="brand">synthSYL</span> v1.1.0 &mdash; articulatory synthesis demos</h1>
+  <p class="sub">
+    Text &rarr; Maeda articulatory parameters &rarr; audio (VLAM) &rarr; sagittal-contour
+    video. Each demo below plays the dubbed 25&nbsp;fps video; drag the slider to scrub
+    the sound and the animation together. The standalone WAV can also be downloaded.
+  </p>
+
+  <!-- ══════════════════════ Demo 1 ══════════════════════ -->
+  <section class="demo" id="demo1">
+    <h2>1. &ldquo;ba di gu&rdquo; &mdash; three CV syllables</h2>
+    <div class="notation">ba di gu</div>
+    <p class="meta">
+      The canonical 5-minute example: labial, coronal and dorsal stops between
+      vowels. Watch the lips close for /b/, the tongue tip rise for /d/ and the
+      tongue body arch for /g/.
+    </p>
+    <video id="vid1" preload="metadata" playsinline>
+      <source src="media/demo1_ba_di_gu.mp4" type="video/mp4">
+      Your browser does not support embedded video.
+    </video>
+    <div class="controls">
+      <button class="playpause" id="btn1" aria-label="Play or pause">&#9654;</button>
+      <input type="range" class="scrub" id="scrub1" min="0" step="0.01" value="0" aria-label="Sound and video position">
+      <span class="time" id="time1">0:00 / 0:00</span>
+    </div>
+    <div class="links"><a href="media/demo1_ba_di_gu.wav" download>&#8681; WAV audio</a></div>
+  </section>
+
+  <!-- ══════════════════════ Demo 2 ══════════════════════ -->
+  <section class="demo" id="demo2">
+    <h2>2. TIMIT-style sentence &mdash; &ldquo;this was easy for us&rdquo;</h2>
+    <div class="notation">zis.waz.izi.fOr.as</div>
+    <p class="meta">
+      An English sentence in synthSYL simplified notation (as found in
+      <code>timit_ready.txt</code>): fricatives, vowel transitions and the
+      inter-word long pauses produced by the batch pipeline.
+    </p>
+    <video id="vid2" preload="metadata" playsinline>
+      <source src="media/demo2_timit_sentence.mp4" type="video/mp4">
+      Your browser does not support embedded video.
+    </video>
+    <div class="controls">
+      <button class="playpause" id="btn2" aria-label="Play or pause">&#9654;</button>
+      <input type="range" class="scrub" id="scrub2" min="0" step="0.01" value="0" aria-label="Sound and video position">
+      <span class="time" id="time2">0:00 / 0:00</span>
+    </div>
+    <div class="links"><a href="media/demo2_timit_sentence.wav" download>&#8681; WAV audio</a></div>
+  </section>
+
+  <!-- ══════════════════════ Demo 3 ══════════════════════ -->
+  <section class="demo" id="demo3">
+    <h2>3. English paragraph via the CMU adapter</h2>
+    <div class="notation">zis iz a smOl artikjalatOri dèmanstréSan</div>
+    <p class="meta">
+      &ldquo;This is a small articulatory demonstration&rdquo; &mdash; converted
+      automatically from English orthography by
+      <code>synthSYL.panphon_adapter</code> (NLTK CMU dictionary), then synthesized.
+    </p>
+    <video id="vid3" preload="metadata" playsinline>
+      <source src="media/demo3_english.mp4" type="video/mp4">
+      Your browser does not support embedded video.
+    </video>
+    <div class="controls">
+      <button class="playpause" id="btn3" aria-label="Play or pause">&#9654;</button>
+      <input type="range" class="scrub" id="scrub3" min="0" step="0.01" value="0" aria-label="Sound and video position">
+      <span class="time" id="time3">0:00 / 0:00</span>
+    </div>
+    <div class="links"><a href="media/demo3_english.wav" download>&#8681; WAV audio</a></div>
+  </section>
+
+  <footer>
+    Generated with synthSYL v1.1.0 + vlam 3.2.0 &middot; VLAM/Maeda articulatory
+    model &middot; GIPSA-Lab. See <code>docs/manual.pdf</code> and
+    <code>docs/demos/README.md</code> to regenerate these files.
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  function fmt(t) {
+    if (!isFinite(t)) t = 0;
+    var m = Math.floor(t / 60), s = Math.floor(t % 60);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function wire(videoId, btnId, scrubId, timeId) {
+    var video = document.getElementById(videoId);
+    var btn = document.getElementById(btnId);
+    var scrub = document.getElementById(scrubId);
+    var time = document.getElementById(timeId);
+    var dragging = false;  // true while the user drags the slider
+
+    function refresh() {
+      if (!video.duration) return;
+      if (!dragging) scrub.value = String(video.currentTime);
+      scrub.max = String(video.duration);
+      time.textContent = fmt(video.currentTime) + " / " + fmt(video.duration);
+    }
+
+    btn.addEventListener("click", function () {
+      if (video.paused || video.ended) video.play(); else video.pause();
+    });
+
+    video.addEventListener("play",  function () { btn.innerHTML = "&#10074;&#10074;"; });
+    video.addEventListener("pause", function () { btn.innerHTML = "&#9654;"; });
+    video.addEventListener("timeupdate", refresh);
+    video.addEventListener("loadedmetadata", refresh);
+
+    scrub.addEventListener("input", function () {
+      dragging = true;
+      video.currentTime = parseFloat(scrub.value);  // scrub sound + animation
+    });
+    scrub.addEventListener("change", function () { dragging = false; });
+  }
+
+  wire("vid1", "btn1", "scrub1", "time1");
+  wire("vid2", "btn2", "scrub2", "time2");
+  wire("vid3", "btn3", "scrub3", "time3");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# LaTeX build byproducts (the shipped PDF is committed)
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc
+docs/*.synctex.gz
+
+# ── Generated outputs (NOT committed) ─────────────────────────────────
+# Batch outputs: parameters, audio, video, plots
+maeda_params/
+synth_wavs/
+videos/
+wav_output/
+params_*.png
+polar_targets_panphon_v14.png
+*.npy
+
+# Media types are excluded by default…
+*.wav
+*.avi
+*.npz
+
+# …EXCEPT the deliberately shipped demo assets (small and listed in
+# docs/demos/README.md — mp4 sources are committed explicitly below).
+!docs/demos/media/*.wav
+!docs/demos/media/*.mp4
+
+# Editor / OS noise
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Local scratch (release-preparation prompt, kept out of the repository)
+PROMPT-v1.1.0.md

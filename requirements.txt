@@ -1,0 +1,17 @@
+# Timit-to-Maeda / synthSYL — Python dependencies (v1.1.0)
+#
+# Core (audio synthesis + parameter pipeline)
+numpy>=1.21
+scipy>=1.7
+# English text input (panphon_adapter, CMU pronouncing dictionary)
+nltk>=3.8
+# Plots, polar display, video rendering
+matplotlib>=3.4
+# Video generation (VLAMvidmaker.py)
+opencv-python>=4.5
+# Test suite
+pytest>=7.0
+
+# Optional — uncomment as needed:
+# sounddevice>=0.4.1  # for vlam.play_signal (audio playback)
+# librosa>=0.9         # for vlam.plot_spectrogram (in addition to matplotlib)

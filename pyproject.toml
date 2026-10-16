@@ -1,0 +1,91 @@
+# pyproject.toml — synthSYL v1.1.0 packaging and tool configuration.
+#
+# NOTE: the distribution name "synthSYL" is a brand and must keep its
+# exact casing (no normalization to "synthsyl" or "SynthSYL").
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "synthSYL"
+version = "1.1.0"
+description = "Articulatory speech synthesis: phonetic text to Maeda parameters, audio and sagittal video (VLAM/GIPSA-Lab)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "synthSYL contributors" }]
+keywords = [
+    "articulatory synthesis", "speech synthesis", "Maeda", "VLAM",
+    "PanPhon", "phonology", "TIMIT",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "numpy>=1.21",
+    "scipy>=1.7",
+    "nltk>=3.8",
+]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.4"]
+video = ["opencv-python>=4.5", "matplotlib>=3.4"]
+audio = ["sounddevice>=0.4.1"]
+all = [
+    "matplotlib>=3.4",
+    "opencv-python>=4.5",
+    "sounddevice>=0.4.1",
+    "librosa>=0.9",
+]
+test = ["pytest>=7.0", "matplotlib>=3.4", "opencv-python>=4.5"]
+
+[tool.setuptools]
+packages = ["synthSYL"]
+py-modules = ["vlam"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+# ── Ruff ─────────────────────────────────────────────────────────────
+# pep8-naming (N816/PEP8 mixedCase module names): keep enabled but ignore
+# the brand name "synthSYL" via per-file ignores on the package files.
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B"]
+# N815/N816: mixedCase names — required for the synthSYL brand casing;
+# UP009/UP010 etc. kept. N803/N806 allow lowercase-math style args.
+ignore = [
+    "N812",  # lowercase imports from module (np style conventions)
+    "N803",  # argument names lowercase (math-style rho/theta in signature text)
+    "N806",  # variable names lowercase (Pval, etc. historical API names)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The brand name "synthSYL" violates PEP 8 module naming by design.
+# Ruff has no name-based exception, so naming rules are relaxed for the
+# package modules and the tests that import them (all other rules apply).
+"synthSYL/*" = ["N999"]
+"tests/*" = ["N999"]
+
+[tool.mypy]
+python_version = "3.9"
+ignore_missing_imports = true
+exclude = ["docs", "examples"]

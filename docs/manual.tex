@@ -1,0 +1,785 @@
+% !TeX program = pdflatex
+% SPDX-License-Identifier: MIT
+%
+% synthSYL v1.1.0 — Didactic manual
+% Compiles with:  pdflatex manual.tex   (run twice for the table of contents)
+%
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+\usepackage{listings}
+\usepackage[safe]{tipa}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black,
+  pdftitle={The synthSYL Articulatory Synthesis Toolkit — Manual v1.1.0},
+  pdfauthor={synthSYL contributors},
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!40!black}\itshape,
+  stringstyle=\color{orange!70!black},
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!50},
+  columns=fullflexible,
+  keepspaces=true,
+}
+
+\newcommand{\synthSYL}{\texttt{synthSYL}}
+\newcommand{\vlam}{\texttt{vlam}}
+
+% Let long \texttt identifiers break gracefully instead of overflowing.
+\setlength{\emergencystretch}{2em}
+
+\title{\textbf{The \synthSYL{} Articulatory Synthesis Toolkit}\\[6pt]
+\large Text-to-Maedaparameters, audio and sagittal video\\[4pt]
+\large Manual — version 1.1.0}
+\author{\synthSYL{} contributors}
+\date{October 16, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+\synthSYL{} is a Python toolkit that converts phonetic text into
+articulatory speech. It implements a unified gestural architecture built
+on the PanPhon phonological feature system and the seven-parameter
+articulatory model of \textbf{Shinji Maeda}, with the vocal-tract
+geometry, acoustics and glottal source of the \textbf{VLAM} synthesizer
+developed at \textbf{GIPSA-Lab} (Grenoble, France). Given a phrase such
+as \texttt{"ba di gu"}, the toolkit computes a continuous trajectory of
+Maeda parameters, synthesizes a 20\,kHz waveform by LPC filtering of a
+glottal source, and renders an animated sagittal view of the vocal
+tract. This manual is both a tutorial and a reference: it explains the
+model, guides you through installation and four step-by-step tutorials,
+documents the Python and command-line interfaces, and states the
+reproducibility guarantees of version 1.1.0.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================
+\chapter{Introduction}
+% =====================================================================
+
+\section{Articulatory speech synthesis}
+
+Most text-to-speech systems are \emph{statistical}: they map text
+directly to acoustics using large trained models. \emph{Articulatory}
+synthesis takes a different road: it simulates the physical speech
+apparatus. The computer moves a model of the jaw, tongue, lips and
+larynx; the changing shape of the vocal tract determines its transfer
+function; a glottal source is filtered by that transfer function; sound
+comes out. The appeal is scientific as much as practical: every frame of
+the output has an explicit geometric interpretation, and linguistic
+structure (syllables, coarticulation, pauses) maps onto explicit
+gestures.
+
+\synthSYL{} is such a simulator, organized as a three-stage pipeline:
+
+\begin{enumerate}
+  \item \textbf{Text to articulatory parameters.} A phonetic input
+        string is parsed into syllables; every phoneme receives a target
+        in a two-dimensional \emph{polar articulatory space} (a radius
+        $\rho$ and an angle $\theta$) derived from PanPhon phonological
+        features; a gestural planner sequences these targets; and smooth
+        trajectories of the seven Maeda parameters are produced at a
+        10\,ms frame step (100 frames per second), together with a
+        temporal amplitude envelope.
+  \item \textbf{Parameters to audio.} The \vlam{} module converts each
+        frame of parameters into a vocal-tract area function, evaluates
+        the acoustic transfer function $|H(f)|$, extracts formants,
+        converts spectra to LPC coefficients, and filters a glottal
+        source through a time-varying lattice filter. The result is a
+        20\,kHz mono signal saved as a 16-bit WAV file.
+  \item \textbf{Parameters to video.} The same geometry drives an
+        animated sagittal contour of the vocal tract (lips, jaw, tongue,
+        palate), rendered at 100 fps, downsampled to 25 fps and dubbed
+        with the audio of stage 2.
+\end{enumerate}
+
+\section{The Maeda model and the VLAM legacy}
+
+The articulatory model is the one parameterized by Shinji Maeda
+(1979--1990): the mid-sagittal vocal-tract shape is controlled by seven
+\emph{articulatory parameters} (jaw, tongue body, tongue dorsum, tongue
+tip, lip protrusion, lip height, larynx height), each in the range
+$[-1, +1]$ approximately, from which the sagittal contour of a generic
+speaker is deformed. The geometric and acoustic engine — deformation
+matrices, area function, wall losses, lip radiation — comes from
+\textbf{VLAM} (Variable Linear Articulatory Model), developed at
+\textbf{GIPSA-Lab} (formerly ICP), Grenoble. The \vlam{} Python module
+(3.2.0) distributed with \synthSYL{} is a typed refactoring of that
+engine; the sagittal display still carries the ``VLAM
+Display/GIPSA-LAB'' signature of the original laboratory software.
+
+The \emph{polar articulatory space} is the compact representation used
+by the planning stage: vowels and consonants are placed on a disk of
+radius $\rho \le 1.2$, where the angle $\theta$ encodes the direction of
+the constriction (labial at $\pi/3$, coronal at $23\pi/16$, velar
+dorsal at $\pi/3$ with a different radius, etc.) and $\rho$ encodes the
+gestural amplitude. Chapter~3 gives the complete tables.
+
+\section{Credits and license}
+
+\begin{itemize}
+  \item \textbf{Shinji Maeda} — articulatory model and its
+        seven-parameter decomposition.
+  \item \textbf{GIPSA-Lab} (Université Grenoble Alpes / CNRS) — VLAM
+        model, geometry, acoustics, and the display legacy.
+  \item \textbf{PanPhon} (David R. Mortensen) — the phonological
+        feature database that drives feature-based inference.
+  \item \textbf{NLTK / CMU dictionary} — English grapheme-to-phoneme
+        conversion in the \texttt{panphon\_adapter} module.
+  \item \synthSYL{} code: MIT license, copyright 2024--2026. See the
+        \texttt{LICENSE} file. This documentation is part of the same
+        distribution.
+\end{itemize}
+
+% =====================================================================
+\chapter{Architecture}
+% =====================================================================
+
+\section{The three stages}
+
+Figure~\ref{fig:pipeline} shows the complete data flow. Stage~1 lives in
+the \synthSYL{} package; stages~2 and~3 in the companion single-file
+module \vlam{} (root of the repository) and the two scripts under
+\texttt{scripts/}. The data contract between the stages is a NumPy
+\texttt{.npz} archive with keys \texttt{Pval} and \texttt{envelope}
+(plus a \texttt{meta} JSON string since v1.1.0).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=6mm and 10mm,
+  stage/.style={draw, rounded corners=2pt, align=center, inner sep=5pt,
+                minimum height=9mm, font=\small},
+  data/.style={draw=gray!60, rounded corners=1pt, align=center,
+               inner sep=3pt, font=\footnotesize\ttfamily, fill=gray!8},
+  arrow/.style={-{Stealth[length=2.5mm]}, thick},
+]
+% Stage boxes
+\node[stage, fill=blue!8]   (text)   {Phonetic text\\(\synthSYL{} notation)};
+\node[stage, fill=blue!14, right=of text] (parse) {Parsing\\(\texttt{parsing.py})};
+\node[stage, fill=blue!20, right=of parse] (phono) {Phonology\\(\texttt{phonology.py})};
+\node[stage, fill=blue!26, right=of phono] (plan) {Gestural planning\\(\texttt{gesture.py})};
+\node[stage, fill=blue!32, below=of plan] (traj) {Trajectory + envelope\\(\texttt{trajectory.py}, \texttt{envelope.py})};
+\node[data, below=of traj, xshift=-6mm] (npz) {params\_XXXX.npz\\Pval (N,7) + envelope (N$\cdot$200,) + meta};
+\node[stage, fill=orange!25, below=of npz, xshift=-22mm] (vlam) {Acoustic synthesis\\(\vlam{}.\texttt{synthwordfen})};
+\node[data, below=of vlam] (wav) {synth\_XXXX.wav\\16-bit PCM, 20 kHz};
+\node[stage, fill=green!18, below=of npz, xshift=22mm] (vid) {Sagittal video\\(\texttt{scripts/VLAMvidmaker.py})};
+\node[data, below=of vid] (mp4) {vlc\_XXXX\_25fps\_dubbed.mp4\\25 fps H.264 + AAC};
+\draw[arrow] (text) -- (parse);
+\draw[arrow] (parse) -- (phono);
+\draw[arrow] (phono) -- (plan);
+\draw[arrow] (plan) -- (traj);
+\draw[arrow] (traj) -- (npz);
+\draw[arrow] (npz) -| (vlam);
+\draw[arrow] (vlam) -- (wav);
+\draw[arrow] (npz) -| (vid);
+\draw[arrow] (wav) -| node[pos=0.75, right, font=\footnotesize]{dub} (vid);
+\end{tikzpicture}%
+}% end resizebox
+\caption{The \synthSYL{} pipeline. Stage 1 (blue): text to Maeda
+parameters. Stage 2 (orange): parameters to audio. Stage 3 (green):
+parameters and audio to video.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Module map}
+
+\begin{longtable}{>{\ttfamily\footnotesize\raggedright\arraybackslash}p{3.4cm}>{\footnotesize\raggedright\arraybackslash}p{10.1cm}}
+\toprule
+\textbf{Module} & \textbf{Role} \\
+\midrule
+\endhead
+\texttt{\normalfont\_\_init\_\_.py} & Public API: \texttt{panphon\_pipeline}, common constants, \texttt{\_\_version\_\_} (package root). \\
+\texttt{parsing.py} & Step 1a — tokenization (longest match), syllable structure, pauses and word gaps; returns a typed \texttt{ParseResult}. \\
+\texttt{phonology.py} & PanPhon feature database (21 features per segment), segment registry, classification helpers, polar-target computation, cluster parameter sets. \\
+\texttt{constants.py} & Single source of truth for every named constant, including \texttt{MAEDA\_PARAM\_ORDER} (the canonical order of the seven parameters). \\
+\texttt{gesture.py} & Step 2 — gesture nodes (V / C / pause) and anchors (vowel, vowel-onset, word-end, syllable-onset, terminal). \\
+\texttt{trajectory.py} & Step 3 — global continuous trajectory \texttt{Pval} (plateaus, arcs, clusters, pauses) and per-block descriptors. \\
+\texttt{envelope.py} & Step 4 — token sequences and the amplitude envelope (Hann rise/fall shapes per phonological class). \\
+\texttt{pipeline.py} & Orchestrator \texttt{panphon\_pipeline()} wiring steps 1--4 into a \texttt{PipelineResult}. \\
+\texttt{projection.py} & Pure math: \texttt{compute\_P}, \texttt{arc\_B}, \texttt{sigmoid\_transition}. \\
+\texttt{batch.py} & CLI \texttt{python -m synthSYL.batch}: turns an \texttt{index: text} file into \texttt{params\_XXXX.npz} files (with metadata, plotting, smoothing helpers). \\
+\texttt{panphon\_adapter.py} & English text $\rightarrow$ synthSYL simplified notation via NLTK/CMU dictionary. \\
+\texttt{timit\_adapter.py} & Groups phrases into 5-phrase blocks separated by long pauses, with dot insertion rules. \\
+\texttt{polar\_display.py} & Scientific plot of all polar targets (vowels, nasal vowels, consonants, glides, cluster targets). \\
+\texttt{vlam.py} (repo root) & Single-file VLAM synthesizer: \texttt{VlamState}, \texttt{SynthConfig}, \texttt{compute\_vlam\_geometry}, \texttt{evaluate\_frame}, \texttt{synthwordfen}, plots and playback. \\
+\texttt{scripts/batch\_synthesize.py} & Stage 2 CLI: \texttt{.npz} $\rightarrow$ WAV. \\
+\texttt{scripts/VLAMvidmaker.py} & Stage 3 CLI: \texttt{.npz} + WAV $\rightarrow$ 25\,fps dubbed MP4. \\
+\bottomrule
+\end{longtable}
+
+% =====================================================================
+\chapter{The articulatory model}
+% =====================================================================
+
+\section{The seven parameters and their canonical order}
+
+The canonical order of the seven Maeda parameters is defined
+\emph{once}, in \texttt{synthSYL/constants.py}
+(\texttt{MAEDA\_PARAM\_ORDER}), and used everywhere: the columns of
+\texttt{Pval}, the rows of the \texttt{CO} matrix, every plot legend and
+every documentation table. Index~4 is always
+\textbf{LipProtrusion} and index~5 always \textbf{LipHeight}.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{clll}
+\toprule
+\textbf{Index} & \textbf{Parameter} & \textbf{Short} & \textbf{Description} \\
+\midrule
+0 & Jaw            & J      & jaw opening \\
+1 & TongueBody     & B      & tongue body position (front/back) \\
+2 & TongueDorsum   & D      & tongue dorsum height \\
+3 & TongueTip      & T      & tongue tip position \\
+4 & LipProtrusion  & LP     & lip protrusion / rounding \\
+5 & LipHeight      & LH     & vertical lip opening (aperture) \\
+6 & LarynxHeight   & Hy     & larynx height \\
+\bottomrule
+\end{tabular}
+\caption{Canonical order of the Maeda parameters
+(\texttt{MAEDA\_PARAM\_ORDER}). The \texttt{Pval} arrays stored in the
+\texttt{.npz} files follow this order exactly.}
+\label{tab:params}
+\end{table}
+
+\paragraph{A word of caution.} The internal VLAM geometry routine uses a
+historical order in which indices 4 and 5 are exchanged. The conversion
+is performed \emph{once}, inside \texttt{vlam.compute\_vlam\_geometry};
+no caller should ever swap columns. Version 1.1.0 removed a legacy
+``compensating swap'' bug and froze the convention
+(\texttt{MAEDA\_PARAM\_ORDER}); a regression test asserts that a rounded
+vowel such as /u/ yields a high LipProtrusion at index~4.
+
+\section{From polar targets to parameters}
+
+Every phoneme target is a point $(\rho, \theta)$ in polar space. The
+projection to the seven Maeda parameters is the cosine map
+
+\begin{equation}
+P_i = \mathrm{CO}[i,1] + \rho \cdot \mathrm{CO}[i,0] \cdot
+\cos\left(\mathrm{CO}[i,2] - \theta\right), \qquad i = 0,\dots,6
+\label{eq:projection}
+\end{equation}
+
+with the $7\times3$ coefficient matrix
+
+\begin{equation}
+\mathrm{CO} =
+\begin{bmatrix}
+-1.5 & 0.0 & \pi \\
+-2.5 & 0.0 & -\pi/3 \\
+3.0 & 0.0 & \pi/3 \\
+-2.75 & 0.5 & \pi \\
+3.0 & 0.0 & \pi/3 \\
+2.5 & 0.5 & \pi \\
+-2.0 & 0.0 & \pi/3
+\end{bmatrix}
+\begin{matrix}
+\leftarrow \text{Jaw}\\
+\leftarrow \text{TongueBody}\\
+\leftarrow \text{TongueDorsum}\\
+\leftarrow \text{TongueTip}\\
+\leftarrow \text{LipProtrusion}\\
+\leftarrow \text{LipHeight}\\
+\leftarrow \text{LarynxHeight}
+\end{matrix}
+\end{equation}
+
+Equation~\eqref{eq:projection} is implemented verbatim in
+\texttt{synthSYL.projection.compute\_P}. Transitions between targets
+follow circular arcs computed by \texttt{arc\_B}: along an arc of
+angular parameter $th$, a weighting factor
+$r_k=\cos(th_k/2)^{P_{\mathrm{exp}}}$ blends the departure point into
+the arrival point under a coarticulation damping term $(\nu/K)\,th_k$,
+per active parameter.
+
+\section{Temporal conventions}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Constant} \\
+\midrule
+Maeda time step $T_S$        & 10 ms            & \texttt{T\_S} \\
+Frame rate                    & 100 Hz           & $1/T_S$ \\
+Audio sampling rate           & 20\,000 Hz       & \texttt{FS} / \texttt{SynthConfig.sample\_rate} \\
+Audio samples per Maeda step  & 200              & $T_S \cdot FS$ \\
+Envelope length               & $N \times 200$   & one value per audio sample \\
+Video frame rate (raw)        & 100 fps          & one frame per Maeda step \\
+Video frame rate (delivery)   & 25 fps           & \texttt{VLAMvidmaker.py} \\
+\bottomrule
+\end{tabular}
+\caption{Time conventions across the three stages.}
+\end{table}
+
+A phrase of $N$ Maeda steps therefore occupies $N\times7$ parameter
+values, $N\times200$ envelope values, $N\times200$ audio samples
+($N/100$ seconds), and $N$ raw video frames.
+
+\section{Polar targets of the phonemes}
+
+Table~\ref{tab:vowels} lists the exact vowel targets
+(\texttt{VOWELS\_SYNTSYL}); consonants are placed by place of
+articulation (labial $\theta=\pi/3$, coronal $\theta=23\pi/16$, dorsal
+$\theta=\pi/3$ or $-\pi/12$), with cluster-specific angles
+\texttt{THETA\_CC\_D} and \texttt{THETA\_CC\_G}. The complete map,
+including nasal vowels and glides, is drawn by
+\texttt{python -m synthSYL.polar\_display} (tutorial~5.4).
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lllll}
+\toprule
+\textbf{Key} & \textbf{IPA} & $\rho$ & $\theta$ & \textbf{Example word (key sequence)} \\
+\midrule
+u & /u/ & 1.0 & $\pi/3$       & \texttt{gu} \\
+o & /o/ & 0.8 & $\pi/2$        & \texttt{mo} \\
+O & /\textipa{O}/ & 0.8 & $2\pi/3$ & \texttt{fOr} \\
+a & /a/ & 0.8 & $\pi$          & \texttt{ba} \\
+è & /\textipa{E}/ & 0.8 & $4\pi/3$ & \texttt{wèkin} \\
+é & /e/ & 0.8 & $3\pi/2$       & \texttt{mé} \\
+i & /i/ & 0.9 & $5\pi/3$       & \texttt{di} \\
+y & /y/ & 0.7 & $5.5\pi/3$     & \texttt{ty} \\
+E & /\textipa{2}/ & 0.3 & $5.5\pi/3$ & \texttt{sE} \\
+\bottomrule
+\end{tabular}
+\caption{Exact vowel targets in the polar articulatory space.}
+\label{tab:vowels}
+\end{table}
+
+% =====================================================================
+\chapter{Installation}
+% =====================================================================
+
+\section{Requirements}
+
+\begin{itemize}
+  \item \textbf{Python $\geq$ 3.9} (tested up to 3.14).
+  \item \textbf{numpy $\geq$ 1.21} and \textbf{scipy $\geq$ 1.7} —
+        required.
+  \item \textbf{nltk} — required for \texttt{panphon\_adapter} (English
+        input); the CMU dictionary is downloaded on first use.
+  \item \textbf{matplotlib $\geq$ 3.4} — required for plots, the polar
+        display and video generation.
+  \item \textbf{opencv-python $\geq$ 4.5} — required for video
+        generation only.
+  \item \textbf{FFmpeg} — optional, for the 25\,fps conversion and audio
+        dubbing. On Windows, a static build dropped anywhere (e.g.\
+        \texttt{P:\textbackslash ffmpeg\textbackslash bin}) is fine;
+        pass its full path with \texttt{-{}-ffmpeg}.
+  \item \textbf{sounddevice}, \textbf{librosa} — optional (audio
+        playback, spectrograms).
+\end{itemize}
+
+\section{Install}
+
+\begin{lstlisting}[language=bash]
+git clone https://github.com/FBerthommier/Timit-to-Maeda.git
+cd Timit-to-Maeda
+pip install -e .            # exposes the `synthSYL` package and `vlam`
+# or, without installing:
+pip install -r requirements.txt
+\end{lstlisting}
+
+The \synthSYL{} package name is a brand: the directory, the imports and
+the \texttt{pyproject.toml} name all use the exact casing
+\texttt{synthSYL}. After installation both historical entry points work
+unchanged:
+
+\begin{lstlisting}[language=python]
+from synthSYL import panphon_pipeline   # v1.0.0 -> v1.1.0 compatible
+\end{lstlisting}
+\begin{lstlisting}[language=bash]
+python -m synthSYL.batch ...
+\end{lstlisting}
+
+\section{FFmpeg on Windows}
+
+\texttt{VLAMvidmaker.py} resolves the \texttt{-{}-ffmpeg} option
+(default: \texttt{ffmpeg}) through the \texttt{PATH}; if it is not
+found, the script prints an explicit message and skips the dubbing. On
+Windows, either add the FFmpeg \texttt{bin} directory to \texttt{PATH}
+or pass the full path:
+
+\begin{lstlisting}[language=bash]
+python scripts/VLAMvidmaker.py --params-dir maeda_params \
+    --audio-dir synth_wavs --out-dir videos \
+    --ffmpeg "P:/ffmpeg/ffmpeg.exe"
+\end{lstlisting}
+
+% =====================================================================
+\chapter{Tutorials}
+% =====================================================================
+
+All commands are run from the repository root unless stated otherwise.
+
+\section{Tutorial A --- ``ba di gu'' in five minutes}
+
+\paragraph{Command.}
+\begin{lstlisting}[language=bash]
+python -c "from synthSYL import panphon_pipeline; \
+r = panphon_pipeline('ba di gu'); \
+print(r.Pval.shape, r.envelope.shape, ''.join(r.tokens))"
+\end{lstlisting}
+
+\paragraph{Expected output.}
+\begin{lstlisting}
+(80, 7) (16000,) OVCFVCVCF
+\end{lstlisting}
+(With the default $T=5$: 80 Maeda steps = 0.8\,s of speech; your exact
+numbers may differ slightly with other pipeline settings.)
+
+\paragraph{Interpretation.} The parser found three CV syllables and
+inserted inter-word gaps; the envelope token string reads
+O(pening) V C F(inal) with an initial/final fade. Each column of
+\texttt{Pval} is one Maeda parameter in the canonical order of
+table~\ref{tab:params}. To listen to it immediately:
+
+\begin{lstlisting}[language=python]
+import numpy as np, vlam
+from synthSYL import panphon_pipeline
+r = panphon_pipeline("ba di gu")
+out = vlam.synthwordfen(
+    state=vlam.VlamState.initial(195),
+    articulatory_params=r.Pval,
+    word_tokens=r.tokens,
+    envelope=r.envelope,
+    config=vlam.SynthConfig(play_audio=True))
+\end{lstlisting}
+
+\section{Tutorial B --- an English paragraph}
+
+\begin{lstlisting}[language=bash]
+echo "This was easy for us" > in.txt
+python -m synthSYL.panphon_adapter in.txt out.txt --verbose
+type out.txt          # (Linux/macOS: cat out.txt)
+# -> 1: zis.waz.izi.fOr.as
+python -m synthSYL.batch out.txt --output_dir maeda_params --T 16
+python scripts/batch_synthesize.py maeda_params --output_dir synth_wavs
+\end{lstlisting}
+
+The adapter looks each word up in the CMU pronouncing dictionary,
+converts the ARPAbet phonemes to \synthSYL{} simplified notation
+(\texttt{ARPABET\_TO\_SIMPLE}), and writes one \texttt{index: notation}
+line per input line. Unknown words are skipped with a warning in
+\texttt{-{}-verbose} mode. Note that /\textipa{h}/ has no articulatory
+target in the Maeda space and is deliberately dropped (see
+\S\ref{sec:coverage}); /\textipa{dh}/, /\textipa{th}/ and
+/\textipa{ng}/ are merged with /z/, /s/ and /n/ respectively.
+
+\section{Tutorial C --- a dubbed video}
+
+\begin{lstlisting}[language=bash]
+python -m synthSYL.batch examples/phrases.txt --output_dir maeda_params --T 16
+python scripts/batch_synthesize.py maeda_params --output_dir synth_wavs
+python scripts/VLAMvidmaker.py --params-dir maeda_params \
+    --audio-dir synth_wavs --out-dir videos --ffmpeg ffmpeg
+\end{lstlisting}
+
+\paragraph{Expected output.} For each block index $i$:
+\texttt{videos/vlc\_XXXX.avi} (100\,fps, silent), then
+\texttt{videos/vlc\_XXXX\_25fps.mp4} and finally
+\texttt{videos/vlc\_XXXX\_25fps\_dubbed.mp4} (25\,fps, H.264 video +
+AAC audio). Ready-made examples are shipped under \texttt{docs/demos/}
+with a browser player and a scrubbing slider — open
+\texttt{docs/demos/index.html}.
+
+\paragraph{Useful options.} \texttt{-{}-limit 3} processes only the
+first three blocks (smoke test); \texttt{-{}-no-dub} stops after the
+raw AVI; \texttt{-{}-fig-size 10 4} renders at the legacy
+$1000\times400$ resolution; \texttt{-{}-fs-in}/\texttt{-{}-fs-out}
+resample the parameter frame rate if it differs from 100\,Hz.
+
+\section{Tutorial D --- the polar target map}
+
+\begin{lstlisting}[language=bash]
+python -m synthSYL.polar_display
+\end{lstlisting}
+
+Prints the numerical summary of every target (vowels V, nasal vowels Vn,
+consonants C, glides G, cluster targets CC) and writes
+\texttt{polar\_targets\_panphon\_v14.png}: a polar plot where the angle
+is the articulatory direction and the radius the gestural amplitude.
+Glides appear as diamonds whose edge color shows the cluster class they
+join (/j/ dorsal; /w/, /\textipa{H}/ labial), with dashed connectors
+marking the angular migration into cluster position.
+
+% =====================================================================
+\chapter{Reference}
+% =====================================================================
+
+\section{Python API}
+
+\subsection{\texttt{panphon\_pipeline(text, ...)}}
+
+\begin{lstlisting}[language=python]
+from synthSYL import panphon_pipeline
+result = panphon_pipeline(
+    text,                       # synthSYL notation ('|' = long pause)
+    T=5,                        # base Maeda step count per segment
+    nu=-1, K=1000, Kvoy=1000,   # coarticulation / arc parameters
+    Pexp=2,                     # radial weighting exponent
+    cexp=1.0, cdec=3.0,         # envelope rise / decay exponents
+    verbose=False,
+    vowel_duration_factor=1.0,
+    consonant_duration_factor=1.0,
+    short_pause_duration_factor=1.0,
+    long_pause_duration_factor=25.0,
+    pause_duration_factor=None, # override for short_pause_factor
+)                                   # -> PipelineResult | None
+\end{lstlisting}
+
+Returns \texttt{None} when no phoneme is recognized. A
+\texttt{PipelineResult} is a dataclass (dict-style access preserved):
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{10.1cm}}
+\toprule
+\textbf{Field} & \textbf{Content} \\
+\midrule
+\endhead
+\texttt{Pval} & \texttt{float64 (N, 7)} — Maeda parameters in canonical order. \\
+\texttt{envelope} & \texttt{float64 (N$\times$200,)} — amplitude envelope. \\
+\texttt{tokens} & envelope token sequence, e.g.\ \texttt{OVCFVCVCF}. \\
+\texttt{durfen} & $T \cdot FS \cdot T_S$ — samples per segment. \\
+\texttt{segments} & flat list of IPA segments and markers. \\
+\texttt{polars}, \texttt{nodes}, \texttt{anchors} & intermediate stages (lists of dataclasses). \\
+\texttt{seg\_map}, \texttt{syl\_boundaries} & segment lookup and syllable boundary set. \\
+\bottomrule
+\end{longtable}
+
+\subsection{\vlam{} typed API}
+
+\begin{lstlisting}[language=python]
+import vlam
+state  = vlam.VlamState.initial(vocal_tract_length_mm=195)
+config = vlam.SynthConfig(play_audio=False)
+out = vlam.synthwordfen(
+    state=state, articulatory_params=Pval,   # (T, 7)
+    word_tokens=["O", "V", "F"],             # fallback envelope tokens
+    f0_scale=1.0, soft_rect_s=0.75, duration_factor=16.0,
+    envelope=envelope,                       # external envelope (wins)
+    config=config)
+# out.signal (N*200,), out.formants (T, 3), out.spectra (T, 500)
+\end{lstlisting}
+
+\texttt{SynthConfig} fields: \texttt{sample\_rate} (20\,000),
+\texttt{frame\_step} (0.01\,s), \texttt{lpc\_order} (30),
+\texttt{f0\_baseline} $(100,130,110,90)$\,Hz at $1/3$, $2/3$, $3/3$ of
+the phrase, \texttt{f0\_jitter\_std} (0.005), \texttt{f0\_jitter\_seed}
+(0 — deterministic), \texttt{transition\_step} (1\,ms),
+\texttt{radiation\_pole} (0.9375), \texttt{normalize\_peak},
+\texttt{play\_audio}, \texttt{median\_filter\_envelope} (7).
+Visualization: \texttt{plot\_vocal\_tract}, \texttt{plot\_formants},
+\texttt{plot\_articulatory\_params}, \texttt{plot\_spectrogram},
+\texttt{play\_signal}.
+
+\section{Command-line interfaces}
+
+\subsection{\texttt{python -m synthSYL.batch} (stage 1)}
+\begin{lstlisting}[language=bash]
+python -m synthSYL.batch input.txt [--output_dir maeda_params]
+       [--T 16] [--pause_duration_factor 25.0] [--verbose] [--plot]
+\end{lstlisting}
+Input format: one \texttt{index: text} line per block. Output:
+\texttt{params\_XXXX.npz} per block with \texttt{Pval},
+\texttt{envelope} and \texttt{meta}.
+
+\subsection{\texttt{scripts/batch\_synthesize.py} (stage 2)}
+\begin{lstlisting}[language=bash]
+python scripts/batch_synthesize.py maeda_params/ [--output_dir wav_output]
+       [--dur 16] [--valrect 0.75] [--cf0 1] [--word "O V F"]
+\end{lstlisting}
+
+\subsection{\texttt{scripts/VLAMvidmaker.py} (stage 3)}
+\begin{lstlisting}[language=bash]
+python scripts/VLAMvidmaker.py [--params-dir maeda_params]
+       [--audio-dir synth_wavs] [--out-dir videos]
+       [--fs-in 100] [--fs-out 100] [--valrect 0.75] [--gui-len 195]
+       [--ffmpeg ffmpeg] [--limit N] [--no-dub] [--fig-size W H]
+\end{lstlisting}
+
+\subsection{\texttt{python -m synthSYL.panphon\_adapter}}
+\begin{lstlisting}[language=bash]
+python -m synthSYL.panphon_adapter input.txt output.txt [--verbose]
+\end{lstlisting}
+
+\subsection{\texttt{python -m synthSYL.timit\_adapter}}
+\begin{lstlisting}[language=bash]
+python -m synthSYL.timit_adapter input.txt output.txt
+\end{lstlisting}
+Groups phrases into blocks of five separated by long pauses
+(\texttt{|}), with systematic dots between words.
+
+\section{Input notation}
+\label{sec:coverage}
+
+Words are whitespace-separated. \texttt{|} is a long pause; a missing
+\texttt{|} between two words still inserts a short gap (\texttt{GAP}).
+\texttt{.} or \texttt{-} marks an explicit syllable break (kept only
+between consonants, merged otherwise). Within a word, the parser takes
+the longest match among the keys below.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{8.9cm}}
+\toprule
+\textbf{Key(s)} & \textbf{IPA} & \textbf{Notes} \\
+\midrule
+\endhead
+\texttt{a e i o u y} & /a e i o u y/ & plain vowels \\
+\texttt{è é O E} & /\textipa{E}\ e\ \textipa{O}\ \textipa{2}/ & French-style extras (\texttt{E} = /\textipa{2}/, front rounded) \\
+nasal vowel keys & nasalized /\textipa{E}/, /\textipa{A}/, /\textipa{O}/ & typed directly as UTF-8 IPA keys (see \texttt{PANPHON\_DB}) \\
+\texttt{b p} & /b p/ & voiced / voiceless labial stops \\
+\texttt{d t} & /d t/ & coronal stops (dental/alveolar) \\
+\texttt{g k} & /g k/ & dorsal (velar) stops \\
+\texttt{m n} + IPA key & nasals & \texttt{N} is an alias for the palatal nasal /\textipa{J}/ \\
+\texttt{f v s z} & fricatives & \\
+\texttt{S Z} & /\textipa{S}\ \textipa{Z}/ & postalveolar fricatives \\
+\texttt{R} & /\textturnr/ & uvular fricative (French \emph{r}) \\
+\texttt{l r} & /l r/ & lateral; \texttt{r} = coronal tap /r/ \\
+\texttt{j w} + IPA key & glides & \texttt{H} is an alias for the labiopalatal glide /\textipa{H}/ \\
+\texttt{. - | (space)} & structure & syllable break / long pause / word gap \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Known merges and gaps.} /\textipa{dh}/\,/\textipa{th}/ are
+merged into /z/, /s/ (adapter level); /\textipa{ng}/ into /n/;
+diphthongs are mapped to their primary vowel quality. The English
+/\textipa{h}/ has \emph{no} articulatory target in this model — the
+simplified notation has no /h/ key and the Maeda parameterization offers
+no glottal constriction shape — so the v1.1.0 adapter drops it instead
+of silently replacing it with /f/ (the pre-1.1.0 behavior). Any unknown
+symbol is silently skipped by the tokenizer.
+
+% =====================================================================
+\chapter{Annotated examples and troubleshooting}
+% =====================================================================
+
+\section{Annotated examples}
+
+The \texttt{examples/} directory ships five inputs with expected
+commands; \texttt{docs/demos/} ships the rendered media for the first
+three. Two instructive cases:
+
+\paragraph{\texttt{pra kli | pstra}.} Binary clusters (/pr/, /kl/)
+receive cluster-specific targets (THETA\_CC angles, shared active
+parameter sets), the ternary cluster /pstr/ exercises the three-consonant
+parameter union, and \texttt{|} inserts a $T \times
+\textit{long\_pause\_factor}$ silent arc between the two words.
+
+\paragraph{\texttt{bab.did.guk}.} Word-final consonants are followed by
+a decay envelope block; the explicit dots sit between vowels and
+consonants and are therefore \emph{merged} by the C.C rule — the
+syllabification is driven by the phonology, not the dots.
+
+\section{Troubleshooting}
+
+\begin{description}
+\item[FFmpeg not found.] \texttt{VLAMvidmaker.py} prints
+  \texttt{ffmpeg not found at 'ffmpeg'} and skips the conversion. Add
+  FFmpeg to \texttt{PATH} or pass \texttt{-{}-ffmpeg} with a full path
+  (Windows: \texttt{P:/ffmpeg/ffmpeg.exe}).
+\item[nltk / CMU dictionary missing.]
+  \texttt{pip install nltk}, then \texttt{python -m nltk.downloader
+  cmudict}. The adapter downloads it automatically on first use when
+  network access is available.
+\item[Incompatible .npz.] Stage-2/3 scripts refuse files whose
+  \texttt{Pval} is not \texttt{(N, 7)} \texttt{float64}, whose
+  \texttt{envelope} length differs from $N\times200$, or that contain
+  NaN/inf, with an explicit message naming the file and the violated
+  constraint. Regenerate the file with \texttt{python -m
+  synthSYL.batch}; v1.0.0 files (no \texttt{meta} key) remain fully
+  readable — \texttt{meta} is optional for readers.
+\item[No sound.] Playback is disabled by
+  default; pass \texttt{SynthConfig(play\_audio=True)} or call
+  \texttt{play\_signal(out.signal)}. \texttt{sounddevice} must be
+  installed.
+\item[Silence everywhere.] Check the envelope: if the token string is
+  all \texttt{O}, the input contained no recognized phoneme — verify the
+  notation (table in \S\ref{sec:coverage}).
+\end{description}
+
+% =====================================================================
+\chapter{Reproducibility}
+% =====================================================================
+
+\section{Determinism}
+
+Given the same input text and the same keyword arguments,
+\texttt{panphon\_pipeline} is bitwise deterministic (pure NumPy, no
+randomness). The audio stage adds F0 jitter, but the generator is
+seeded: \texttt{SynthConfig.f0\_jitter\_seed=0} by default, so
+\texttt{synthwordfen} on the same \texttt{Pval} and \texttt{envelope}
+reproduces the same waveform sample-for-sample. The v1.1.0 release was
+validated exactly this way: parameters, envelopes and WAV floats are
+\emph{bitwise identical} to the v1.0.0-lineage code on a frozen corpus
+(15 canonical test cases + the first 12 blocks of \texttt{timit\_ready.txt});
+see \texttt{CHANGELOG.md}.
+
+\section{\texttt{.npz} metadata}
+
+Since v1.1.0 every \texttt{params\_XXXX.npz} written by
+\texttt{synthSYL.batch} carries a \texttt{meta} key — a JSON string:
+
+\begin{lstlisting}[language=python]
+import json, numpy as np
+meta = json.loads(str(np.load("params_0001.npz")["meta"]))
+# {'npz_format': '1.1', 'package_version': '1.1.0', 'T': 16,
+#  'pause_duration_factor': 25.0, 'vowel_duration_factor': 1.0,
+#  'consonant_duration_factor': 1.0,
+#  'maeda_param_order': ['Jaw', ..., 'LarynxHeight'],
+#  'created_utc': '2026-10-16T17:00:00+00:00', 'git_commit': 'a1b2c3d'}
+\end{lstlisting}
+
+The pre-existing keys \texttt{Pval} and \texttt{envelope} are unchanged,
+and readers must tolerate the absence of \texttt{meta} (v1.0.0 files).
+
+\section{Reproducing an output}
+
+\begin{enumerate}
+  \item Record the input file, the CLI options and the git commit
+        (available in \texttt{meta}).
+  \item \texttt{git checkout <commit>} (or keep the release tarball).
+  \item Re-run stage 1 with the same \texttt{-{}-T} and
+        \texttt{-{}-pause\_duration\_factor}; then stages 2 and 3 with
+        the same script options.
+  \item Compare \texttt{Pval}/\texttt{envelope} with
+        \texttt{np.array\_equal} (expected: \texttt{True}) and WAVs by
+        float samples (expected: identical).
+\end{enumerate}
+
+The test suite encodes these guarantees: run \texttt{python -m pytest
+tests/} — 179 tests covering constants, phonology, parsing, gestures,
+trajectories, envelopes, the npz contract, the lip-convention semantics,
+an audio smoke test, CLI defaults and repository hygiene.
+
+\vfill
+\noindent\rule{\linewidth}{0.4pt}
+\footnotesize
+\synthSYL{} v1.1.0 — MIT license — articulatory model: S.~Maeda;
+VLAM acoustics and geometry: GIPSA-Lab. This manual is part of the
+\synthSYL{} distribution (\texttt{docs/manual.tex}).
+\end{document}
