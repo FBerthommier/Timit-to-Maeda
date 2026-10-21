@@ -169,37 +169,44 @@ module \vlam{} (root of the repository) and the two scripts under
 
 \begin{figure}[htbp]
 \centering
-\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  node distance=6mm and 10mm,
+  x=1cm, y=1cm,
   stage/.style={draw, rounded corners=2pt, align=center, inner sep=5pt,
-                minimum height=9mm, font=\small},
+                minimum height=10mm, font=\small, line width=0.6pt},
   data/.style={draw=gray!60, rounded corners=1pt, align=center,
-               inner sep=3pt, font=\footnotesize\ttfamily, fill=gray!8},
-  arrow/.style={-{Stealth[length=2.5mm]}, thick},
+               inner sep=4pt, font=\footnotesize\ttfamily, fill=gray!8,
+               line width=0.6pt},
+  arrow/.style={-{Stealth[length=3mm]}, line width=1pt},
+  dlab/.style={font=\footnotesize, fill=white, inner sep=1.5pt},
 ]
-% Stage boxes
-\node[stage, fill=blue!8]   (text)   {Phonetic text\\(\synthSYL{} notation)};
-\node[stage, fill=blue!14, right=of text] (parse) {Parsing\\(\texttt{parsing.py})};
-\node[stage, fill=blue!20, right=of parse] (phono) {Phonology\\(\texttt{phonology.py})};
-\node[stage, fill=blue!26, right=of phono] (plan) {Gestural planning\\(\texttt{gesture.py})};
-\node[stage, fill=blue!32, below=of plan] (traj) {Trajectory + envelope\\(\texttt{trajectory.py}, \texttt{envelope.py})};
-\node[data, below=of traj, xshift=-6mm] (npz) {params\_XXXX.npz\\Pval (N,7) + envelope (N$\cdot$200,) + meta};
-\node[stage, fill=orange!25, below=of npz, xshift=-22mm] (vlam) {Acoustic synthesis\\(\vlam{}.\texttt{synthwordfen})};
-\node[data, below=of vlam] (wav) {synth\_XXXX.wav\\16-bit PCM, 20 kHz};
-\node[stage, fill=green!18, below=of npz, xshift=22mm] (vid) {Sagittal video\\(\texttt{scripts/VLAMvidmaker.py})};
-\node[data, below=of vid] (mp4) {vlc\_XXXX\_25fps\_dubbed.mp4\\25 fps H.264 + AAC};
-\draw[arrow] (text) -- (parse);
-\draw[arrow] (parse) -- (phono);
-\draw[arrow] (phono) -- (plan);
-\draw[arrow] (plan) -- (traj);
-\draw[arrow] (traj) -- (npz);
-\draw[arrow] (npz) -| (vlam);
+% ── Row 1: stage 1 (text → Maeda parameters) ──
+\node[stage, fill=blue!14] (text) at (0,0)
+  {Phonetic text\\ {\footnotesize\itshape synthSYL notation}};
+\node[stage, fill=blue!22] (pkg) at (5.1,0)
+  {\textbf{Stage 1 --- synthSYL}\\ parsing · phonology · gestures\\
+   trajectory · envelope};
+\node[data] (npz) at (10.9,0)
+  {params\_XXXX.npz\\ Pval (N,7) · envelope\\ + meta (v1.1.0)};
+% ── Row 2: stages 2 and 3 ──
+\node[stage, fill=orange!25] (vlam) at (5.1,-2.7)
+  {\textbf{Stage 2 --- vlam}\\ \texttt{synthwordfen}};
+\node[data] (wav) at (5.1,-5.0)
+  {synth\_XXXX.wav\\ 16-bit PCM · 20 kHz};
+\node[stage, fill=green!20] (vid) at (10.9,-2.7)
+  {\textbf{Stage 3 --- VLAMvidmaker}\\ sagittal frames + dubbing};
+\node[data] (mp4) at (10.9,-5.0)
+  {vlc\_XXXX\_25fps\_dubbed.mp4\\ 25 fps · H.264 + AAC};
+% ── Arrows (no crossings) ──
+\draw[arrow] (text) -- (pkg);
+\draw[arrow] (pkg) -- (npz);
+\draw[arrow] (npz.south) -- (vid.north)
+  node[dlab, pos=0.45, right]{params};
+\draw[arrow] (npz.south) -- ++(0,-0.55) -| (vlam.north)
+  node[dlab, pos=0.2, above]{params};
 \draw[arrow] (vlam) -- (wav);
-\draw[arrow] (npz) -| (vid);
-\draw[arrow] (wav) -| node[pos=0.75, right, font=\footnotesize]{dub} (vid);
-\end{tikzpicture}%
-}% end resizebox
+\draw[arrow] (vid) -- (mp4);
+\draw[arrow] (wav.east) -- ++(0.5,0) |- node[dlab, pos=0.3]{audio} (vid.west);
+\end{tikzpicture}
 \caption{The \synthSYL{} pipeline. Stage 1 (blue): text to Maeda
 parameters. Stage 2 (orange): parameters to audio. Stage 3 (green):
 parameters and audio to video.}
