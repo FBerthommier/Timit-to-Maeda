@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .constants import N_MAEDA_PARAMS
+from .constants import N_MAEDA_PARAMS, TOKEN_AMPL_MIN
 from .phonology import (
     IPA_TO_SYNTSYL,
     _CC_ALIAS,
@@ -379,7 +379,13 @@ def build_global_pval(
             blocks.append(build_cluster_pval(_safe_pt(A), _safe_pt(B), consonants,
                                              T_cons, nu, K, Kvoy, Pexp))
             _pre = "V" if a_is_V else ("y" if A.is_syl_vowel_onset else ("O" if a_is_vowel_onset else "O"))
-            _post = "V" if b_is_V else ("y" if B.is_syl_vowel_onset else ("O" if b_is_vowel_onset else "O"))
+            # A word-end anchor ("E") is reached silently: it carries the
+            # reduced articulatory target after the coda, not a pronounced
+            # vowel (cf. TOKEN_AMPL_MIN["E"]).
+            _post = ("E" if getattr(B, "is_word_end", False)
+                     else "V" if b_is_V
+                     else "y" if B.is_syl_vowel_onset
+                     else "O" if b_is_vowel_onset else "O")
             _has_plat = _has_following_plateau(anchors, idx)
             block_info.append(_cluster_block_info(consonants, T_cons, _pre, _post, _has_plat))
 
@@ -487,7 +493,20 @@ def _handle_b_terminal(idx, anchors, A, B, nodes, consonants, m,
     elif A.kind == "V":
         if B.kind == "pause":
             pt_A = _safe_pt(A)
-            _append_decay_block(blocks, block_info, pt_A, T_cons, pre_amp=1.0)
+            # A word-end anchor is a REDUCED target reached with a soft
+            # release (envelope.py: rise-to-level then immediate decay
+            # inside the cluster segment, so the final consonant stays
+            # audible without a terminal vowel plateau). The decay block
+            # here carries NO amplitude (pre_amp=0): its geometry is
+            # kept only to preserve trajectory lengths and plans.
+            _pre_amp = 0.0 if getattr(A, "is_word_end", False) else 1.0
+            if _pre_amp > 0.01:
+                _append_decay_block(blocks, block_info, pt_A, T_cons,
+                                    pre_amp=_pre_amp)
+            elif T_cons > 0:
+                _append_plateau(blocks, pt_A, T_cons)
+                block_info.append(BlockInfo(n_steps=T_cons, kind="decay",
+                                            pre_amp=_pre_amp))
         elif B.kind == "synth":
             pass
 
