@@ -30,6 +30,15 @@ from .phonology import (
 from .projection import arc_B, compute_P
 from .types import BlockInfo, GestureAnchor, GestureNode, PolarTarget
 
+# ── Patch "sans hold" ─────────────────────────────────────────────────────
+# Les plateaux de GEOMETRIE SEULE (amplitude d'enveloppe nulle, aucun
+# contenu phonetique) sont supprimes : plateau de cible reduite de fin
+# de mot (_handle_b_terminal).  Ces blocs ne servent qu'a conserver les
+# longueurs de trajectoire du plan temporel ; leur suppression raccourcit
+# l'enonce d'autant sans changer les cibles ni le signal audible.
+# Repasser cette constante a True restaure le comportement amont.
+GEOMETRY_HOLDS = False
+
 
 # ═══════════════════════════════════════════════════════════════════════
 # Reco 1 — Safe point extraction
@@ -503,7 +512,9 @@ def _handle_b_terminal(idx, anchors, A, B, nodes, consonants, m,
             if _pre_amp > 0.01:
                 _append_decay_block(blocks, block_info, pt_A, T_cons,
                                     pre_amp=_pre_amp)
-            elif T_cons > 0:
+            elif GEOMETRY_HOLDS and T_cons > 0:
+                # (patch "sans hold" : ce plateau muet est supprime par
+                # defaut — GEOMETRY_HOLDS=False — voir en tete de module)
                 _append_plateau(blocks, pt_A, T_cons)
                 block_info.append(BlockInfo(n_steps=T_cons, kind="decay",
                                             pre_amp=_pre_amp))
