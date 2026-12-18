@@ -1,7 +1,7 @@
-# SPDX-License-Identifier: MIT
+﻿# SPDX-License-Identifier: MIT
 # -*- coding: utf-8 -*-
 """
-vlam — VLAM/Maeda articulatory speech synthesis + LPC (single file).
+vlam â€” VLAM/Maeda articulatory speech synthesis + LPC (single file).
 
 This single-file module gathers all the responsibilities of the VLAM
 vocal synthesizer: configuration, vocal-tract geometry, acoustics,
@@ -107,16 +107,16 @@ SOUND_SPEED_CM_S: float = 35100.0
 #: Air density (g/cm^3). Original value: 1.14e-3.
 AIR_DENSITY_G_CM3: float = 1.14e-3
 
-#: Thermal conductivity of air (cal/(cm·s·K)). Original value: 5.5e-5.
+#: Thermal conductivity of air (cal/(cmÂ·sÂ·K)). Original value: 5.5e-5.
 THERMAL_CONDUCTIVITY: float = 5.5e-5
 
 #: Ratio of specific heats of air (cp/cv). Original value: 1.4.
 HEAT_CAPACITY_RATIO: float = 1.4
 
-#: Dynamic viscosity of air (poise = g/(cm·s)). Original value: 1.86e-4.
+#: Dynamic viscosity of air (poise = g/(cmÂ·s)). Original value: 1.86e-4.
 AIR_VISCOSITY: float = 1.86e-4
 
-#: Specific heat of air at constant pressure (cal/(g·K)). Value: 0.24.
+#: Specific heat of air at constant pressure (cal/(gÂ·K)). Value: 0.24.
 SPECIFIC_HEAT_CP: float = 0.24
 
 #: Wall-loss coefficient (resistance). Original value: 1600.
@@ -164,13 +164,13 @@ N_ARTICULATORY_PARAMS: int = 7
 #:: and of the public API. The swap to the internal vlam2009NN order
 #: (idx 4 = LH, idx 5 = LP) is performed in ``compute_vlam_geometry``.
 ARTICULATORY_LABELS: Tuple[str, ...] = (
-    "Jaw",           # J  — jaw opening
-    "TongueBody",    # B  — tongue-body position (front/back)
-    "TongueDorsum",  # D  — tongue-dorsum height
-    "TongueTip",     # T  — tongue-tip position
-    "LipProtrusion", # LP — lip protrusion/rounding (idx 4)
-    "LipHeight",     # LH — vertical lip opening (idx 5)
-    "LarynxHeight",  # Hy — larynx height
+    "Jaw",           # J  â€” jaw opening
+    "TongueBody",    # B  â€” tongue-body position (front/back)
+    "TongueDorsum",  # D  â€” tongue-dorsum height
+    "TongueTip",     # T  â€” tongue-tip position
+    "LipProtrusion", # LP â€” lip protrusion/rounding (idx 4)
+    "LipHeight",     # LH â€” vertical lip opening (idx 5)
+    "LarynxHeight",  # Hy â€” larynx height
 )
 
 
@@ -189,7 +189,7 @@ class SynthConfig:
         Original value: 20000.
     frame_step : float
         Time step between two successive articulatory frames, in
-        seconds. Corresponds to ``T_s`` in the original code (2 × 5e-3 = 10 ms).
+        seconds. Corresponds to ``T_s`` in the original code (2 Ã— 5e-3 = 10 ms).
     lpc_order : int
         Order of the LPC filter (number of reflection coefficients,
         excluding the trivial term a[0]=1). Original value: 30.
@@ -211,11 +211,11 @@ class SynthConfig:
         The applied filter is ``[1, -radiation_pole]``.
         Original value: 0.9375.
     normalize_peak : bool
-        If True, normalizes the output signal by ``1.01 × max(|sig|)``.
+        If True, normalizes the output signal by ``1.01 Ã— max(|sig|)``.
         Disabled for debugging use cases.
     play_audio : bool
         If True, plays the signal via sounddevice at the end of synthesis.
-        Disabled by default — use :func:`vlam.visualization.play_signal`
+        Disabled by default â€” use :func:`vlam.visualization.play_signal`
         for explicit control.
     median_filter_envelope : int
         Window size of the median filter applied to the external envelope
@@ -236,7 +236,7 @@ class SynthConfig:
 
     def __post_init__(self) -> None:
         # Allows disabling audio via the environment variable
-        # VLAM_NO_PLAY=1 — useful for batch runs and tests.
+        # VLAM_NO_PLAY=1 â€” useful for batch runs and tests.
         if os.environ.get("VLAM_NO_PLAY", "") == "1":
             self.play_audio = False
         if self.sample_rate <= 0:
@@ -272,7 +272,7 @@ class VlamState:
     4     LipProt    Lip protrusion/rounding (LP)
     5     LipHeight  Vertical lip opening (LH)
     6     LarynxH    Larynx height
-    7     k_age      Tract length (mm) — derives the age scale
+    7     k_age      Tract length (mm) â€” derives the age scale
     8     Flat_P     Palate flattening (anti-prototype)
     9     phi        Jaw rotation (degrees)
     10    Flat_T     Tongue flattening (anti-prototype)
@@ -282,7 +282,7 @@ class VlamState:
         Canonical Maeda order (v3.2): idx 4 = LP, idx 5 = LH. This is
         the order of the Pval .npz files and of the public API. The swap
         to the internal vlam2009NN order (idx 4 = LH, idx 5 = LP) is
-        done in ``compute_vlam_geometry`` — this is the ONLY swap in
+        done in ``compute_vlam_geometry`` â€” this is the ONLY swap in
         the chain. No swap should be performed by the caller.
 
     Attributes
@@ -295,7 +295,7 @@ class VlamState:
         shape (2,).
     area : np.ndarray
         Area function, shape (29, 2). Column 0: half-width of the
-        tube (cm), column 1: cross-sectional area (cm²).
+        tube (cm), column 1: cross-sectional area (cmÂ²).
     params : np.ndarray
         Vector of 11 extended articulatory parameters (see table above).
     protrusion_distance : float
@@ -339,7 +339,7 @@ class VlamState:
         VlamState
             Neutral initial state (all articulatory parameters at 0).
         """
-        # Computation of k_age (age scale) — see line 484 of the original code.
+        # Computation of k_age (age scale) â€” see line 484 of the original code.
         k_age = 5.4749 * vocal_tract_length_mm - 407.1374
         params = np.zeros(11)
         params[7] = k_age
@@ -447,7 +447,7 @@ import numpy as np
 # They MUST NOT be modified: they encode the sagittal deformation of the
 # tract as a function of the normalized articulatory parameters.
 
-# Tongue deformation matrix (26 rows × 4 columns).
+# Tongue deformation matrix (26 rows Ã— 4 columns).
 # Rows = sections 6..31 of the sagittal contour.
 # Columns = combinations of the parameters (jaw, tongue body, tongue dorsum, tongue tip).
 _A_TNG: np.ndarray = np.array([
@@ -499,7 +499,7 @@ _U_TNG: np.ndarray = np.array([
     363.836212,
 ])
 
-# Lip deformation matrix (4 rows × 3 columns).
+# Lip deformation matrix (4 rows Ã— 3 columns).
 _A_LIP: np.ndarray = np.array([
     [1.000000,  0.000000, 0.000000],
     [0.178244, -0.395733, 0.888897],
@@ -510,7 +510,7 @@ _A_LIP: np.ndarray = np.array([
 _S_LIP: np.ndarray = np.array([27.674635, 33.068081, 99.392258, 213.996170])
 _U_LIP: np.ndarray = np.array([104.271675, 122.812141, 135.938339, 460.440857])
 
-# Larynx deformation matrix (5 rows × 2 columns).
+# Larynx deformation matrix (5 rows Ã— 2 columns).
 _A_LRX: np.ndarray = np.array([
     [1.000000,  0.000000],
     [-0.208338, 0.262446],
@@ -760,7 +760,7 @@ def compute_vlam_geometry(state: VlamState) -> VlamState:
     4. **Labial section**: sections 27 and 28 (lip opening) are computed
        separately as an ellipse of area ``pi * lip_h * lip_w``.
     """
-    # Defensive copy — we do not mutate the input state
+    # Defensive copy â€” we do not mutate the input state
     new_state = VlamState(
         sagittal=state.sagittal.copy(),
         inci=state.inci.copy(),
@@ -787,7 +787,7 @@ def compute_vlam_geometry(state: VlamState) -> VlamState:
     #
     # The swap below (p[4] = prm[5]; p[5] = prm[4]) converts the canonical
     # order to the internal vlam2009NN order. This is the ONLY swap in the
-    # chain — there must NOT be a mirror swap in batch_synthesize (the
+    # chain â€” there must NOT be a mirror swap in batch_synthesize (the
     # batch swap that existed in v2/v3.0 was a bug that canceled this one
     # and caused the matrices to receive [jaw, LP, LH] instead of
     # [jaw, LH, LP]).
@@ -796,8 +796,8 @@ def compute_vlam_geometry(state: VlamState) -> VlamState:
     p[1] = prm[1]  # Tongue body
     p[2] = prm[2]  # Tongue dorsum
     p[3] = prm[3]  # Tongue tip
-    p[4] = prm[5]  # Lip height (LH) — swapped from canonical idx 5
-    p[5] = prm[4]  # Lip protrusion (LP) — swapped from canonical idx 4
+    p[4] = prm[5]  # Lip height (LH) â€” swapped from canonical idx 5
+    p[5] = prm[4]  # Lip protrusion (LP) â€” swapped from canonical idx 4
     p[6] = prm[6]  # Larynx height
     p[7] = prm[7]  # k_age
     p[8] = _PHARYNX_COEF_A
@@ -878,7 +878,7 @@ def _build_sagittal_contour(
 
     # Laryngeal pivot (inner + outer) with pharyngeal scaling.
     # IMPORTANT: ivt1 uses v_lrx[1:3] (larynx insertion point),
-    # evt1 uses v_lrx[3:5] (larynx emergence point) — they are
+    # evt1 uses v_lrx[3:5] (larynx emergence point) â€” they are
     # different in the original code.
     ivt1 = _scale_larynx_point(v_lrx[1], v_lrx[2], pharynx_scale, omg)
     evt1 = _scale_larynx_point(v_lrx[3], v_lrx[4], pharynx_scale, omg)
@@ -1107,8 +1107,8 @@ def _compute_area_function(
     Returns
     -------
     area : np.ndarray
-        Array of shape (29, 2) — column 0: half-width of the tube (cm),
-        column 1: cross-sectional area (cm²).
+        Array of shape (29, 2) â€” column 0: half-width of the tube (cm),
+        column 1: cross-sectional area (cmÂ²).
     lip_h : float
         Half-height of the lip opening (VP units, unnormalized).
     lip_w : float
@@ -1207,7 +1207,7 @@ def spectrelec(
     w : np.ndarray
         Angular frequencies (rad/s), shape (n_freq,).
     area : np.ndarray
-        Cross-sectional areas per section (cm²), shape (n_sections, 1).
+        Cross-sectional areas per section (cmÂ²), shape (n_sections, 1).
     zr : np.ndarray
         Radiation impedance at the lips, shape (n_freq,).
     lengths : np.ndarray
@@ -1282,13 +1282,13 @@ def lip_radiation_impedance(
 ) -> np.ndarray:
     """Computes the radiation impedance at the lips.
 
-    Monopole radiation model with a resistive term proportional to w²
+    Monopole radiation model with a resistive term proportional to wÂ²
     and a reactive term proportional to w.
 
     Parameters
     ----------
     lip_area : float
-        Lip-opening cross-section (cm²). Must be > 0.
+        Lip-opening cross-section (cmÂ²). Must be > 0.
     freqs : np.ndarray
         Frequencies (Hz), shape (n_freq,).
     const_dat : np.ndarray, optional
@@ -1336,8 +1336,8 @@ def area_to_transfer_function(
     Parameters
     ----------
     area : np.ndarray
-        Area function, shape (29, 2) — column 0: lengths (cm),
-        column 1: cross-sections (cm²).
+        Area function, shape (29, 2) â€” column 0: lengths (cm),
+        column 1: cross-sections (cmÂ²).
     n_freq : int
         Number of frequency points, default 500.
     f_max : float
@@ -1476,7 +1476,7 @@ def _find_one_formant_newton(
         Bandwidth (Hz). ``nan`` if not converged.
     """
     deltas = complex(30.0, 30.0)
-    seuil = FORMANT_NEWTON_THRESHOLD
+    threshold = FORMANT_NEWTON_THRESHOLD
 
     SI = complex(-bnp_init * np.pi, fe_init * 2.0 * np.pi)
     F = np.nan
@@ -1501,7 +1501,7 @@ def _find_one_formant_newton(
         if abs(Q1D) < 1e-30:
             break  # avoid division by zero
         SISU = complex(SI - (Q / Q1D))  # force a Python scalar
-        if abs(SISU - SI) < seuil:
+        if abs(SISU - SI) < threshold:
             F = SISU.imag / (2.0 * np.pi)
             BP = -SISU.real / np.pi
             # Filtering: the formant is valid if F > 0 and BP > 0
@@ -1605,7 +1605,7 @@ def find_formants(
         # each iteration from the first peak of H_eq, and `NF` never
         # being incremented, the algorithm stayed stuck on the same
         # peak indefinitely. See bug on params_0001.npz
-        # (frame 321: 'éb.bga kHi b.da').
+        # (frame 321: 'Ã©b.bga kHi b.da').
         F_form[NF, :] = [0, F, BP]
         NF += 1
 
@@ -1696,7 +1696,7 @@ from scipy.interpolate import interp1d
 
 
 # =============================================================================
-# Conversion poly → reflection coefficients
+# Conversion poly â†’ reflection coefficients
 # =============================================================================
 
 def poly2rc(a: np.ndarray) -> np.ndarray:
@@ -1733,7 +1733,7 @@ def poly2rc(a: np.ndarray) -> np.ndarray:
             flipped_a = np.flip(a_current[:i])
             denom = 1.0 - k[i] ** 2
             if abs(denom) < 1e-30:
-                # Safety: if k[i] = ±1, the filter is marginal
+                # Safety: if k[i] = Â±1, the filter is marginal
                 a_current[:i] = 0.0
             else:
                 a_current[:i] = (a_current[:i] - k[i] * flipped_a) / denom
@@ -1786,7 +1786,7 @@ def levinson_durbin(r: np.ndarray, p: int) -> Tuple[np.ndarray, float]:
 
 
 # =============================================================================
-# Conversion |H(f)| → (gain, LPC)
+# Conversion |H(f)| â†’ (gain, LPC)
 # =============================================================================
 
 def hfreq_to_lpc(H: np.ndarray, p: int) -> Tuple[float, np.ndarray]:
@@ -1797,7 +1797,7 @@ def hfreq_to_lpc(H: np.ndarray, p: int) -> Tuple[float, np.ndarray]:
     The algorithm proceeds in 3 steps:
 
     1. Construction of the full symmetric spectrum (mirrored around f_Nyq).
-    2. IFFT to obtain the autocorrelation function R(τ).
+    2. IFFT to obtain the autocorrelation function R(Ï„).
     3. Yule-Walker resolution by Levinson-Durbin.
 
     Parameters
@@ -1818,7 +1818,7 @@ def hfreq_to_lpc(H: np.ndarray, p: int) -> Tuple[float, np.ndarray]:
     N = len(H)
     # Construction of the symmetric spectrum: [H, H[N-1], flip(H[1:N-1])]
     Hr = np.concatenate([H, [H[N - 1]], np.flipud(H[1:N - 1])])
-    # Autocorrelation = IFFT of |H|² (Wiener-Khinchin theorem)
+    # Autocorrelation = IFFT of |H|Â² (Wiener-Khinchin theorem)
     R = np.float64(np.real(np.fft.ifft(np.abs(Hr) ** 2)))
     R = R[:p + 1]
     a, e = levinson_durbin(R, p)
@@ -1883,8 +1883,8 @@ def generate_glottal_source(
         Tn = max(int(T / 4), 1)
         t1 = np.arange(1, Tp + 1)
         t2 = np.arange(Tp + 1, Tp + Tn + 1)
-        # Opening phase: 3·(t/Tp)² - 2·(t/Tp)³ (cubic polynomial)
-        # Closing phase: 1 - ((t-Tp)/Tn)² (parabola)
+        # Opening phase: 3Â·(t/Tp)Â² - 2Â·(t/Tp)Â³ (cubic polynomial)
+        # Closing phase: 1 - ((t-Tp)/Tn)Â² (parabola)
         pulse = np.concatenate([
             3.0 * (t1 / Tp) ** 2 - 2.0 * (t1 / Tp) ** 3,
             1.0 - ((t2 - Tp) / Tn) ** 2,
@@ -2043,7 +2043,7 @@ def generate_f0_contour(
         F0(t), shape (n_samples,), float64.
     """
     # Anchor points at 1, N/3, 2N/3, N (1-based indexing like MATLAB)
-    # (np.fix → np.trunc: identical round-toward-zero, no deprecation)
+    # (np.fix â†’ np.trunc: identical round-toward-zero, no deprecation)
     anchors_x = np.array([
         1,
         int(np.trunc(n_samples / 3)),
@@ -2164,13 +2164,13 @@ def compute_phonological_envelope(
     The algorithm walks through the transitions between successive tokens
     and stacks segments of ``frame_samples`` samples:
 
-    - ``OC`` (onset → consonant): silence
-    - ``OV`` (onset → vowel): maximum amplitude
-    - ``CF`` (consonant → end): rise according to ``attack_exp``
-    - ``CV`` (consonant → vowel): rise + plateau
-    - ``VC`` (vowel → consonant): decay according to ``decay_exp``
-    - ``VV`` (vowel → vowel): maximum amplitude
-    - ``CC`` (consonant → consonant): reduced rise + decay (0.5×)
+    - ``OC`` (onset â†’ consonant): silence
+    - ``OV`` (onset â†’ vowel): maximum amplitude
+    - ``CF`` (consonant â†’ end): rise according to ``attack_exp``
+    - ``CV`` (consonant â†’ vowel): rise + plateau
+    - ``VC`` (vowel â†’ consonant): decay according to ``decay_exp``
+    - ``VV`` (vowel â†’ vowel): maximum amplitude
+    - ``CC`` (consonant â†’ consonant): reduced rise + decay (0.5Ã—)
     """
     word = "".join(word_tokens)
     n_transitions = len(word) - 1
@@ -2572,7 +2572,7 @@ def synthwordfen(
         spectra[k, :] = spec
         formants[k, :] = [F1, F2, F3]
 
-    # ---- Step 2: spectrum → LPC conversion ----
+    # ---- Step 2: spectrum â†’ LPC conversion ----
     lpc_coeffs = np.zeros((n_frames, p + 1))
     for k in range(n_frames):
         _, a = hfreq_to_lpc(spectra[k, :], p)
@@ -2580,7 +2580,7 @@ def synthwordfen(
 
     # ---- Step 3: temporal parameters ----
     L_t = n_frames * T_s  # total duration in seconds
-    # (np.fix → np.trunc: identical round-toward-zero, no deprecation)
+    # (np.fix â†’ np.trunc: identical round-toward-zero, no deprecation)
     N_t = int(np.trunc(L_t * fs))  # total number of samples
 
     # ---- Step 4: generation of the F0 contour ----
@@ -2964,7 +2964,7 @@ __all__ = [
 
 
 # ============================================================
-# Public API (version 3.0 — without legacy wrappers)
+# Public API (version 3.0 â€” without legacy wrappers)
 # ============================================================
 
 __version__ = "3.2.0"
@@ -2996,3 +2996,4 @@ __all__ = [
     # Version
     "__version__",
 ]
+

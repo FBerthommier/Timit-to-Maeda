@@ -30,13 +30,13 @@ from .phonology import (
 from .projection import arc_B, compute_P
 from .types import BlockInfo, GestureAnchor, GestureNode, PolarTarget
 
-# ── Patch "sans hold" ─────────────────────────────────────────────────────
-# Les plateaux de GEOMETRIE SEULE (amplitude d'enveloppe nulle, aucun
-# contenu phonetique) sont supprimes : plateau de cible reduite de fin
-# de mot (_handle_b_terminal).  Ces blocs ne servent qu'a conserver les
-# longueurs de trajectoire du plan temporel ; leur suppression raccourcit
-# l'enonce d'autant sans changer les cibles ni le signal audible.
-# Repasser cette constante a True restaure le comportement amont.
+# ── Without-hold mode ─────────────────────────────────────────────────────
+# Geometry-only plateaus (zero envelope amplitude, no phonetic content)
+# are removed: the word-end reduced-target plateau in
+# _handle_b_terminal.  Those blocks only preserved the trajectory-length
+# bookkeeping of the upstream timing plans; removing them shortens the
+# utterance without changing any target or the audible signal.
+# Setting this constant back to True restores the upstream behaviour.
 GEOMETRY_HOLDS = False
 
 
@@ -513,8 +513,8 @@ def _handle_b_terminal(idx, anchors, A, B, nodes, consonants, m,
                 _append_decay_block(blocks, block_info, pt_A, T_cons,
                                     pre_amp=_pre_amp)
             elif GEOMETRY_HOLDS and T_cons > 0:
-                # (patch "sans hold" : ce plateau muet est supprime par
-                # defaut — GEOMETRY_HOLDS=False — voir en tete de module)
+                # (without-hold mode: this silent plateau is removed by
+                # default — GEOMETRY_HOLDS=False — see module header)
                 _append_plateau(blocks, pt_A, T_cons)
                 block_info.append(BlockInfo(n_steps=T_cons, kind="decay",
                                             pre_amp=_pre_amp))

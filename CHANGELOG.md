@@ -8,7 +8,7 @@ to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
-- **Sans-hold terminal timing** — the silent geometry-only holds at
+- **Without-hold terminal timing** — the silent geometry-only holds at
   word ends (`BlockInfo(kind="decay", pre_amp=0)`: envelope amplitude
   exactly zero, `T_cons` steps at the word-end reduced target) are now
   removed by default via the new module constant `GEOMETRY_HOLDS` in
