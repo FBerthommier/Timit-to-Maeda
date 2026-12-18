@@ -348,6 +348,44 @@ A phrase of $N$ Maeda steps therefore occupies $N\times7$ parameter
 values, $N\times200$ envelope values, $N\times200$ audio samples
 ($N/100$ seconds), and $N$ raw video frames.
 
+\subsection{Terminal geometry holds and the \texttt{GEOMETRY\_HOLDS} switch}
+
+At every word end, after the last segment, the trajectory builder
+(\texttt{trajectory.py}) may append a \emph{geometry hold}: a block of
+$T_{\mathrm{cons}}$ Maeda steps tiled at the word-end reduced target
+($\rho=0.4$, $\theta=\pi$; \texttt{BlockInfo(kind="decay",
+pre\_amp=0)}).  Its envelope amplitude is exactly zero, so it carries
+no phonetic content: it exists only to keep the Pval/envelope/block
+bookkeeping aligned with the timing plans of the upstream design.
+
+Since commit \texttt{440b783}, these silent holds are removed by
+default: the module constant \texttt{GEOMETRY\_HOLDS}
+(\texttt{synthSYL/trajectory.py}) is \texttt{False}.  Measured on the
+canonical words (base $T=16$, \texttt{vowel\_duration\_factor=0},
+\texttt{consonant\_duration\_factor=1}):
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Word & upstream & \texttt{GEOMETRY\_HOLDS=False} \\
+\midrule
+\texttt{dad}     & 113 frames (1.13\,s) & 97 frames (0.97\,s)  \\
+\texttt{dad bad} & 210 frames (2.10\,s) & 178 frames (1.78\,s) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+What is \emph{not} affected by the switch: the vowel nucleus plateau
+(duration $T_{\mathrm{voy}}$, itself controllable through
+\texttt{vowel\_duration\_factor}), the consonant closures built inside
+the cluster blocks, and the audible decay/attack plateaus
+(\texttt{pre\_amp} $>0.01$) that surround inter-word pauses.  The
+pause arcs themselves (movement between targets) are motion, not
+holds, and are likewise untouched.  Set
+\texttt{GEOMETRY\_HOLDS = True} in \texttt{synthSYL/trajectory.py} to
+restore the upstream timing bit-for-bit.  The frozen validation corpus
+and the full test suite (179 tests) pass identically in both states.
+
 \section{Polar targets of the phonemes}
 
 Table~\ref{tab:vowels} lists the exact vowel targets
