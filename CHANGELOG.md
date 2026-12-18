@@ -5,6 +5,24 @@ documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project adheres
 to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- **Sans-hold terminal timing** — the silent geometry-only holds at
+  word ends (`BlockInfo(kind="decay", pre_amp=0)`: envelope amplitude
+  exactly zero, `T_cons` steps at the word-end reduced target) are now
+  removed by default via the new module constant `GEOMETRY_HOLDS` in
+  `synthSYL/trajectory.py` (default `False`).  These blocks carried no
+  phonetic content — their amplitude is zero — they only preserved the
+  upstream trajectory-length bookkeeping.  Measured on `dad` /
+  `dad bad` (T=16, Tvoy=0, Tcons=16): 113 → 97 and 210 → 178 frames.
+  Unaffected: the vowel nucleus plateau (`T_voy`), consonant closures,
+  audible decay/attack plateaus (`pre_amp > 0.01`) and pause arcs (the
+  latter are motion, not holds).  Set `GEOMETRY_HOLDS = True` to
+  restore the upstream timing bit-for-bit; the frozen validation
+  corpus and the full test suite (179 tests) pass in both states.
+  Documented in `docs/manual.tex` (§ Temporal conventions).
+
 ## [1.1.0] — 2026-10-16
 
 Prepared from the `synthSYL2` lineage (internal refactor v16.0.0,
