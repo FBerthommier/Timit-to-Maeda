@@ -366,7 +366,7 @@ def _insert_vowel_onset_anchors(anchors: list[GestureAnchor],
                                 word_starts: list[int] | None) -> list[GestureAnchor]:
     """Insert vowel-onset anchors at word starts that begin with a consonant.
 
-    These anchors represent the "initial vowel" (voyelle de début)
+    These anchors represent the "initial vowel" (word-onset vowel)
     concept from the synthSYL model, inserted when a word starts with a
     consonant to provide a smooth articulatory transition.
     """
@@ -392,8 +392,8 @@ def _insert_syllable_onset_anchors(anchors: list[GestureAnchor],
                                    syl_boundary_info: list[SyllableBoundary] | None) -> list[GestureAnchor]:
     """Insert syllable-onset anchors at inter-syllable boundaries.
 
-    These anchors represent the "syllable-initial vowel" (voyelle de
-    début syllabique) concept: when a syllable starts with a consonant,
+    These anchors represent the "syllable-initial vowel" (syllable-onset
+    vowel) concept: when a syllable starts with a consonant,
     a vowel-onset anchor is inserted at the boundary to model the
     articulatory transition.
     """
